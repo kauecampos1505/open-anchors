@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Open-Anchors dashboard — create, place and sync persistent AR anchors as OGC GeoPoses on your own self-hosted VPS." />
   <title>Open-Anchors — Dashboard</title>
   <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -15,25 +19,71 @@
       <h1>Open-Anchors</h1>
       <p>Open VPS &amp; persistent AR anchor cloud</p>
     </div>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="/" class="active" aria-current="page">Dashboard</a>
+      <a href="/webxr/">WebXR demo</a>
+      <a href="/docs">API docs</a>
+    </nav>
     <div class="status">
-      <span id="health" class="pill pill-warn">checking…</span>
-      <span id="presence" class="pill">0 connected</span>
+      <span id="health" class="pill pill-warn"><span class="dot" aria-hidden="true"></span>checking…</span>
+      <span id="presence" class="pill"><span class="dot" aria-hidden="true"></span>0 connected</span>
     </div>
   </header>
 
+  <section class="hero" aria-label="About this server">
+    <p class="hero-eyebrow">Open VPS · Self-hosted · OGC GeoPose</p>
+    <h2>Your anchors, exactly where you left them.</h2>
+    <p>Create, place and sync persistent AR anchors on your own server —
+    no proprietary cloud, no per-user fee, no vendor that can shut you down.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <span><span class="stat-value" id="stat-anchors">–</span><br /><span class="stat-label">Anchors</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        <span><span class="stat-value" id="stat-scans">–</span><br /><span class="stat-label">Scans uploaded</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span><span class="stat-value" id="stat-connected">–</span><br /><span class="stat-label">Connected now</span></span>
+      </div>
+    </div>
+  </section>
+
   <main class="layout">
-    <section class="map-panel">
-      <div id="map"></div>
-      <p class="hint">Click the map to place a new anchor. Click a marker to edit it.</p>
+    <section class="map-panel" aria-label="Anchor map">
+      <div class="map-card">
+        <div class="map-card-head">
+          <h2>Anchor map</h2>
+          <span class="live"><span class="dot" aria-hidden="true"></span>Live sync</span>
+        </div>
+        <div id="map"></div>
+        <p class="hint">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          Click the map to place a new anchor. Click a marker to edit it.
+        </p>
+      </div>
     </section>
 
     <aside class="side">
-      <section class="card">
-        <h2>New anchor</h2>
+      <section class="card" aria-labelledby="new-anchor-title">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <h2 id="new-anchor-title">New anchor</h2>
+        </div>
         <form id="anchor-form">
           <label>Name <input name="name" required maxlength="200" placeholder="Praça da Sé — placa" /></label>
           <label>Description <textarea name="description" rows="2" maxlength="5000" placeholder="What does this anchor show?"></textarea></label>
-          <div class="row">
+          <div class="row row-3">
             <label>Latitude <input name="lat" type="number" step="any" required value="-23.5505" /></label>
             <label>Longitude <input name="lon" type="number" step="any" required value="-46.6333" /></label>
             <label>Height (m) <input name="h" type="number" step="any" value="760" /></label>
@@ -54,51 +104,67 @@
           <label>Content <input name="content" maxlength="10000" placeholder="Text, or a short description" /></label>
           <label>Content URL <input name="content_url" type="url" maxlength="2048" placeholder="https://… (optional)" /></label>
           <label>Tags <input name="tags" placeholder="comma, separated, tags" /></label>
-          <button class="btn primary" type="submit">Create anchor</button>
+          <button class="btn primary btn-block" type="submit">Create anchor</button>
         </form>
-        <p id="form-msg" class="msg"></p>
+        <p id="form-msg" class="msg" role="status"></p>
       </section>
 
-      <section class="card">
-        <h2>Anchors <span id="anchor-count" class="count"></span></h2>
+      <section class="card" aria-labelledby="anchors-title">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </span>
+          <h2 id="anchors-title">Anchors</h2>
+          <span id="anchor-count" class="count"></span>
+        </div>
         <div class="toolbar">
-          <input id="search" type="search" placeholder="Filter by name or tag…" />
-          <button id="refresh" class="btn">Refresh</button>
+          <input id="search" type="search" placeholder="Filter by name or tag…" aria-label="Filter anchors by name or tag" />
+          <button id="refresh" class="btn" type="button">Refresh</button>
         </div>
         <ul id="anchor-list" class="anchor-list"></ul>
       </section>
 
-      <section class="card">
-        <h2>Scans → map</h2>
-        <p class="muted">Upload photos / point clouds to build a VPS map. Map building
+      <section class="card" aria-labelledby="scans-title">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <h2 id="scans-title">Scans → map</h2>
+        </div>
+        <p class="card-desc">Upload photos / point clouds to build a VPS map. Map building
         needs the optional OpenVPS/HLOC integration — uploads are stored and
         listed here either way.</p>
         <form id="scan-form">
           <label>Map name <input name="map_name" value="default" /></label>
           <label>Scan file <input name="file" type="file" required /></label>
-          <button class="btn" type="submit">Upload scan</button>
+          <button class="btn btn-block" type="submit">Upload scan</button>
         </form>
-        <p id="scan-msg" class="msg"></p>
+        <p id="scan-msg" class="msg" role="status"></p>
         <ul id="scan-list" class="anchor-list"></ul>
       </section>
 
-      <section class="card">
-        <h2>Localize a photo</h2>
-        <p class="muted">Visual localization requires a configured HLOC/OpenVPS
+      <section class="card" aria-labelledby="localize-title">
+        <div class="card-head">
+          <span class="card-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </span>
+          <h2 id="localize-title">Localize a photo</h2>
+        </div>
+        <p class="card-desc">Visual localization requires a configured HLOC/OpenVPS
         backend (<code>OPENANCHORS_HLOC_ENDPOINT</code>). Without one, the API
         answers 501 — it never invents a pose.</p>
         <form id="localize-form">
           <label>Photo <input name="image" type="file" accept="image/*" required /></label>
-          <button class="btn" type="submit">Localize</button>
+          <button class="btn btn-block" type="submit">Localize</button>
         </form>
-        <pre id="localize-out" class="out"></pre>
+        <pre id="localize-out" class="out" aria-live="polite"></pre>
       </section>
     </aside>
   </main>
 
   <footer class="footer">
-    <span>Open-Anchors · MIT License · OGC GeoPose</span>
-    <span>API docs: <a href="/docs">/docs</a> · WebXR demo: <a href="/webxr">/webxr</a></span>
+    <span class="foot-brand"><img src="/assets/logo.svg" alt="" />Open-Anchors · MIT License · OGC GeoPose</span>
+    <span>API docs: <a href="/docs">/docs</a> · WebXR demo: <a href="/webxr/">/webxr</a> · <a href="https://github.com/kauecampos1505/open-anchors">GitHub</a></span>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
