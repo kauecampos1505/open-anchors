@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open-Anchors — Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/assets/logo.svg" alt="Open-Anchors logo" />
+    <div class="brand">
+      <h1>Open-Anchors</h1>
+      <p>Open VPS &amp; persistent AR anchor cloud</p>
+    </div>
+    <div class="status">
+      <span id="health" class="pill pill-warn">checking…</span>
+      <span id="presence" class="pill">0 connected</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="map-panel">
+      <div id="map"></div>
+      <p class="hint">Click the map to place a new anchor. Click a marker to edit it.</p>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>New anchor</h2>
+        <form id="anchor-form">
+          <label>Name <input name="name" required maxlength="200" placeholder="Praça da Sé — placa" /></label>
+          <label>Description <textarea name="description" rows="2" maxlength="5000" placeholder="What does this anchor show?"></textarea></label>
+          <div class="row">
+            <label>Latitude <input name="lat" type="number" step="any" required value="-23.5505" /></label>
+            <label>Longitude <input name="lon" type="number" step="any" required value="-46.6333" /></label>
+            <label>Height (m) <input name="h" type="number" step="any" value="760" /></label>
+          </div>
+          <div class="row">
+            <label>Yaw (°) <input name="yaw" type="number" step="any" value="0" /></label>
+            <label>Content type
+              <select name="content_type">
+                <option value="text">Text</option>
+                <option value="url">URL</option>
+                <option value="model">3D model</option>
+                <option value="image">Image</option>
+                <option value="audio">Audio</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+          </div>
+          <label>Content <input name="content" maxlength="10000" placeholder="Text, or a short description" /></label>
+          <label>Content URL <input name="content_url" type="url" maxlength="2048" placeholder="https://… (optional)" /></label>
+          <label>Tags <input name="tags" placeholder="comma, separated, tags" /></label>
+          <button class="btn primary" type="submit">Create anchor</button>
+        </form>
+        <p id="form-msg" class="msg"></p>
+      </section>
+
+      <section class="card">
+        <h2>Anchors <span id="anchor-count" class="count"></span></h2>
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Filter by name or tag…" />
+          <button id="refresh" class="btn">Refresh</button>
+        </div>
+        <ul id="anchor-list" class="anchor-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Scans → map</h2>
+        <p class="muted">Upload photos / point clouds to build a VPS map. Map building
+        needs the optional OpenVPS/HLOC integration — uploads are stored and
+        listed here either way.</p>
+        <form id="scan-form">
+          <label>Map name <input name="map_name" value="default" /></label>
+          <label>Scan file <input name="file" type="file" required /></label>
+          <button class="btn" type="submit">Upload scan</button>
+        </form>
+        <p id="scan-msg" class="msg"></p>
+        <ul id="scan-list" class="anchor-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Localize a photo</h2>
+        <p class="muted">Visual localization requires a configured HLOC/OpenVPS
+        backend (<code>OPENANCHORS_HLOC_ENDPOINT</code>). Without one, the API
+        answers 501 — it never invents a pose.</p>
+        <form id="localize-form">
+          <label>Photo <input name="image" type="file" accept="image/*" required /></label>
+          <button class="btn" type="submit">Localize</button>
+        </form>
+        <pre id="localize-out" class="out"></pre>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>Open-Anchors · MIT License · OGC GeoPose</span>
+    <span>API docs: <a href="/docs">/docs</a> · WebXR demo: <a href="/webxr">/webxr</a></span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
