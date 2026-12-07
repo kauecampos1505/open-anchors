@@ -69,15 +69,21 @@ function renderList() {
     || a.name.toLowerCase().includes(query)
     || (a.tags || []).some((t) => t.toLowerCase().includes(query))
   );
-  $("#anchor-count").textContent = `(${filtered.length} of ${anchors.length})`;
+  $("#anchor-count").textContent = `${filtered.length} of ${anchors.length}`;
+  const statAnchors = $("#stat-anchors");
+  if (statAnchors) statAnchors.textContent = anchors.length;
   if (!filtered.length) {
-    list.append(el("li", "muted", "No anchors yet — click the map to create one."));
+    list.append(el("li", "empty", "No anchors yet — click the map to create one."));
     return;
   }
   for (const anchor of filtered) {
     const pos = anchor.geopose.position;
     const item = el("li");
-    item.append(el("div", "name", anchor.name));
+    const head = el("div", "anchor-item-head");
+    head.append(el("div", "name", anchor.name));
+    const badge = el("span", `badge badge-${anchor.content_type || "other"}`, anchor.content_type || "other");
+    head.append(badge);
+    item.append(head);
     item.append(el("div", "meta",
       `${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} · h ${pos.h} m · ${(anchor.tags || []).join(", ")}`));
     if (anchor.content) item.append(el("div", "meta", anchor.content));
@@ -116,6 +122,13 @@ function fillForm(anchor) {
 }
 
 async function loadAnchors() {
+  const list = $("#anchor-list");
+  if (list && !anchors.length) {
+    list.innerHTML = "";
+    list.append(el("li", "loading", ""));
+    const spinner = el("span", "spinner");
+    list.firstChild.append(spinner, document.createTextNode("Loading anchors…"));
+  }
   anchors = await api("/anchors?limit=500");
   renderMarkers();
   renderList();
@@ -123,6 +136,8 @@ async function loadAnchors() {
 
 async function loadScans() {
   const scans = await api("/scans");
+  const statScans = $("#stat-scans");
+  if (statScans) statScans.textContent = scans.length;
   const list = $("#scan-list");
   list.innerHTML = "";
   for (const scan of scans) {
@@ -132,14 +147,14 @@ async function loadScans() {
       `${scan.map_name} · ${(scan.size_bytes / 1024).toFixed(1)} KB · ${scan.status}`));
     list.append(item);
   }
-  if (!scans.length) list.append(el("li", "muted", "No scans uploaded yet."));
+  if (!scans.length) list.append(el("li", "empty", "No scans uploaded yet."));
 }
 
 async function checkHealth() {
   try {
     const health = await api("/health");
     const pill = $("#health");
-    pill.textContent = `API ok · v${health.version}`;
+    pill.innerHTML = `<span class="dot" aria-hidden="true"></span>API ok · v${health.version}`;
     pill.classList.add("pill-ok");
     pill.classList.remove("pill-warn");
     if (!health.localization_configured) {
@@ -147,7 +162,8 @@ async function checkHealth() {
         "Visual localization is not configured on this server (OPENANCHORS_HLOC_ENDPOINT unset).";
     }
   } catch (err) {
-    $("#health").textContent = `API unreachable: ${err.message}`;
+    $("#health").innerHTML =
+      `<span class="dot" aria-hidden="true"></span>API unreachable: ${escapeHtml(err.message)}`;
   }
 }
 
@@ -157,7 +173,10 @@ function connectLive() {
   socket.onmessage = (event) => {
     const msg = JSON.parse(event.data);
     if (msg.type === "presence") {
-      $("#presence").textContent = `${msg.count} connected`;
+      const presence = $("#presence");
+      presence.innerHTML = `<span class="dot" aria-hidden="true"></span>${msg.count} connected`;
+      const statConnected = $("#stat-connected");
+      if (statConnected) statConnected.textContent = msg.count;
     }
     if (msg.type && msg.type.startsWith("anchor.")) loadAnchors();
   };
