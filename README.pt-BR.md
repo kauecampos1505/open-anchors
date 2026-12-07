@@ -10,6 +10,20 @@
   gratuito e open source.
 </p>
 
+<p align="center">
+  <a href="https://github.com/kauecampos1505/open-anchors/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kauecampos1505/open-anchors/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="LICENSE"><img alt="Licença: MIT" src="https://img.shields.io/badge/Licen%C3%A7a-MIT-teal.svg" /></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue.svg" />
+  <img alt="GeoPose" src="https://img.shields.io/badge/GeoPose-OGC%201.0-teal.svg" />
+</p>
+
+<p align="center">
+  <a href="#início-rápido">Início rápido</a> ·
+  <a href="docs/ARCHITECTURE.md">Arquitetura</a> ·
+  <a href="CONTRIBUTING.md">Como contribuir</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
 > **English version:** [README.md](README.md)
 
 ## O problema
