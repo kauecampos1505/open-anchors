@@ -16,6 +16,13 @@
   <img alt="GeoPose" src="https://img.shields.io/badge/GeoPose-OGC%201.0-teal.svg" />
 </p>
 
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
 > **🇧🇷 Versão em português:** [README.pt-BR.md](README.pt-BR.md)
 
 ## The problem
