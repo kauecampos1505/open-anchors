@@ -1,0 +1,32 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # SQLite by default (single file, zero-config). Uncomment the line
+      # below to use the PostGIS service instead.
+      # OPENANCHORS_DATABASE_URL: postgresql+psycopg://openanchors:openanchors@db:5432/openanchors
+      OPENANCHORS_DATA_DIR: /app/data
+      # OPENANCHORS_HLOC_ENDPOINT: http://hloc:8080  # optional OpenVPS/HLOC service
+    volumes:
+      - openanchors-data:/app/data
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  # PostgreSQL + PostGIS, ready when you outgrow SQLite. The API works
+  # identically on both engines (see backend/openanchors/database.py).
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: openanchors
+      POSTGRES_PASSWORD: openanchors
+      POSTGRES_DB: openanchors
+    volumes:
+      - openanchors-db:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  openanchors-data:
+  openanchors-db:
